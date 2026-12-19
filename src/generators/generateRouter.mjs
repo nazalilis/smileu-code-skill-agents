@@ -67,14 +67,14 @@ export async function generateOrchestrationFiles(workspaceRoot = process.cwd()) 
   const agentRulePath = path.join(agentRulesDir, 'code-skill-agents.md');
   const agentRuleContent = `# Antigravity Orchestration Rules: Code Skill Agents
 
-This active rule file coordinates all installed skills, personas, harnesses, and CLI security tools within this workspace.
+This active rule file coordinates all installed skills, personas, harnesses, and catalogs within this workspace.
 
 ---
 
-## 1. Architecture, PRD & TDD Discipline (Graphify & Matt Pocock)
+## 1. Architecture, Minimalism, PRD & TDD Discipline (Graphify, Matt Pocock & Ponytail)
 - **Codebase Mapping**: Before executing complex architectural refactors, writing specifications, or implementing multi-file features, inspect or generate the codebase knowledge graph via **Graphify** (\`graphify-out/\`).
 - **PRD & Spec Authoring**: Use \`mattpocock--to-spec\`, \`mattpocock--to-tickets\`, and \`mattpocock--codebase-design\` to establish clear Product Requirement Documents (PRD) and architecture contracts before coding.
-- **Strict TDD Practice**: Follow **Matt Pocock (\`mattpocock--*\`)** patterns (\`mattpocock--tdd\`, \`mattpocock--diagnosing-bugs\`). Enforce London School outside-in test-driven development, boundary separation, and type safety before writing production code.
+- **Strict TDD & Minimalism**: Follow **Matt Pocock (\`mattpocock--*\`)** patterns (\`mattpocock--tdd\`, \`mattpocock--diagnosing-bugs\`) and **Ponytail (\`dietrichgebert--ponytail*\`)** senior-dev minimalism. Write the smallest clean change that fully solves the task, backed by tests and strict type safety.
 
 ---
 
@@ -88,12 +88,14 @@ This active rule file coordinates all installed skills, personas, harnesses, and
 
 ---
 
-## 3. High-Craft Frontend Synergy: The 4-Pillar Standard
-Every visual component, Tailwind CSS layout, micro-interaction, GSAP animation, or Three.js/WebGL scene MUST combine the 4 design skills to guarantee high craftsmanship and eliminate generic AI slop:
+## 3. High-Craft Frontend, Design Systems & UI Catalogs
+Every visual component, layout, animation, or prototype MUST combine our frontend craftsmanship skills to eliminate generic AI slop:
 1. **\`pbakaus/impeccable\` (\`pbakaus--*\`)**: Enforce elite frontend craftsmanship, pixel-perfect layout stability, strict WCAG accessibility, and zero tolerance for AI design slop.
 2. **\`Leonxlnx/taste-skill\` (\`leonxlnx--*\`)**: Apply curated aesthetic taste, intentional whitespace, refined typographic hierarchies, and restrained palette harmonies.
 3. **\`MengTo/skills\` (\`mengto--*\`)**: Implement modern layout systems, split panels, responsive cards, glassmorphic shells, and structured CSS design systems.
-4. **\`emilkowalski/skills\` (\`emilkowalski--*\`)**: Deliver delightful micro-interactions, physics-based springs, GSAP timelines, and high-performance WebGL/Three.js visual moments.
+4. **\`emilkowalski/skills\` (\`emilkowalski--*\`) & \`motiondivision/motion\` (\`motiondivision--*\`)**: Deliver delightful micro-interactions, physics-based springs, GSAP/Motion timelines, and high-performance WebGL/Three.js visual moments.
+5. **\`nextlevelbuilder/ui-ux-pro-max-skill\` (\`nextlevelbuilder--*\`) & \`alchaincyf/huashu-design\` (\`alchaincyf--huashu-design\`)**: Leverage multi-platform UI/UX design intelligence, brand systems, slides, and HTML-native high-craft prototypes.
+6. **Component, Icon & Design Tooling**: Use \`shadcn-ui--shadcn\`, \`saadeghi--daisyui\`, \`storybookjs--*\`, \`penpot--*\`, \`onlook-dev--onlook\`, \`lucide-icons--lucide\`, \`tabler--tabler-icons\`, and \`uiverse-io--galaxy\` catalogs on demand.
 
 ---
 
@@ -103,11 +105,11 @@ Every visual component, Tailwind CSS layout, micro-interaction, GSAP animation, 
 
 ---
 
-## 5. Defensive Security & Pre-Release Verification Gates
-Never ship or commit code without executing the 3-step defensive security verification:
-1. **\`cybersec-gateway\`**: Route to \`.agent/catalog/cybersec/\` to check relevant threat models, OWASP checklists, and pentesting verification patterns.
-2. **\`strix\`**: Run autonomous defensive web application security testing on critical application workflows and API routes.
-3. **\`nuclei\`**: Run template-based vulnerability scans using \`.agent/bin/nuclei\` against endpoints, exposed headers, credentials, and infrastructure configurations to catch misconfigurations and regressions.
+## 5. Defensive Security, Browser Testing & Pre-Release Verification Gates
+Never ship or commit code without executing the 3-step verification gate:
+1. **\`cloudflare--security-audit\`**: Run multi-phase security review and trust-boundary verification using \`cloudflare/security-audit-skill\`.
+2. **\`cybersec-gateway\`**: Route to \`.agent/catalog/cybersec/\` to check relevant threat models, OWASP checklists, and compliance patterns.
+3. **\`microsoft--playwright-cli\` & \`storybookjs--test-stories\`**: Verify end-to-end browser flows, component isolation tests, and UI regressions before release.
 `;
 
   await fs.writeFile(agentRulePath, agentRuleContent, 'utf-8');
@@ -120,7 +122,7 @@ Never ship or commit code without executing the 3-step defensive security verifi
   const agentsMdPath = path.join(root, 'AGENTS.md');
   const agentsMdContent = `# Agent Orchestration Guidelines (AGENTS.md)
 
-Welcome to this workspace. This project is powered by **Code Skill Agents**, orchestrating 13 official AI harnesses, personas, engineering skills, and security tooling into a cohesive development workflow.
+Welcome to this workspace. This project is powered by **Code Skill Agents**, orchestrating 25 official AI harnesses, personas, engineering skills, UI/design catalogs, and security verification workflows.
 
 ---
 
@@ -129,8 +131,7 @@ Welcome to this workspace. This project is powered by **Code Skill Agents**, orc
 - \`.claude/skills/\` — Active skill specifications for Claude Code & Ruflo
 - \`.agent/personas/agency-agents/\` — 90+ specialized multidisciplinary AI personas
 - \`.claude/agents/agency-agents/\` — Claude Code agency persona mirror
-- \`.agent/catalog/cybersec/\` — Anthropic Cybersecurity skills catalog (lazy-loaded on demand via \`cybersec-gateway\`)
-- \`.agent/bin/\` — Workspace binaries (e.g., \`nuclei\`)
+- \`.agent/catalog/\` — Lazy-loaded reference catalogs (\`cybersec/\`, \`lucide/\`, \`tabler-icons/\`, \`uiverse-galaxy/\`, \`onlook/\`)
 - \`graphify-out/\` — Codebase knowledge graph and dependency maps generated by Graphify
 - \`.agent/code-skill-agents-lock.json\` — Real-time commit SHA & version lockfile
 
@@ -138,10 +139,10 @@ Welcome to this workspace. This project is powered by **Code Skill Agents**, orc
 
 ## Core Agent Operating Principles
 
-### 1. Architecture, PRD & TDD (Graphify & Matt Pocock)
+### 1. Architecture, Minimalism, PRD & TDD (Graphify, Matt Pocock & Ponytail)
 - **Knowledge Graph**: Prior to major refactoring or implementing complex features, inspect or generate architecture maps using **Graphify** (\`graphify-out/\`).
 - **PRD Creation**: Structure product specifications and technical requirements using \`mattpocock--to-spec\` and \`mattpocock--to-tickets\`.
-- **Test-Driven Discipline**: Practice outside-in TDD using **Matt Pocock (\`mattpocock--*\`)** patterns. Write failing unit and integration tests before writing implementation code. Ensure strict TypeScript type safety without loose \`any\`.
+- **Test-Driven Discipline & Minimalism**: Practice outside-in TDD using **Matt Pocock (\`mattpocock--*\`)** and apply **Ponytail (\`dietrichgebert--ponytail*\`)** to avoid over-engineering and bloat. Ensure strict TypeScript type safety without loose \`any\`.
 
 ### 2. Specialist Persona Selection (Agency Agents)
 - Choose and embody domain specialist personas from \`.agent/personas/agency-agents/\` based on the active task:
@@ -150,22 +151,22 @@ Welcome to this workspace. This project is powered by **Code Skill Agents**, orc
   - Security: \`agency-application-security-engineer\`, \`agency-penetration-tester\`
   - Review: \`agency-code-reviewer\`, \`agency-reality-checker\`
 
-### 3. Frontend & UX Excellence: 4-Pillar Synergy
-Whenever creating or updating UI/UX components, Tailwind CSS styling, GSAP animations, or Three.js/WebGL scenes, you MUST combine:
-- **\`pbakaus/impeccable\`**: High-craft frontend execution, pixel-perfect layouts, strict accessibility, zero AI design slop.
-- **\`Leonxlnx/taste-skill\`**: Refined aesthetic curation, intentional white space, clean typography, harmonious color palettes.
-- **\`MengTo/skills\`**: Modern layout structures, split-screen containers, glassmorphism, responsive cards.
-- **\`emilkowalski/skills\`**: Delightful micro-interactions, spring physics, GSAP timeline choreography, fluid WebGL effects.
+### 3. Frontend, Design Systems & UI Catalogs
+Whenever creating or updating UI/UX components, Tailwind CSS styling, animations, or interactive prototypes, combine:
+- **\`pbakaus/impeccable\` & \`Leonxlnx/taste-skill\`**: High-craft frontend execution, pixel-perfect layouts, strict accessibility, refined aesthetic curation.
+- **\`MengTo/skills\` & \`emilkowalski/skills\`**: Modern layouts, glassmorphism, spring physics, and fluid micro-interactions.
+- **\`nextlevelbuilder/ui-ux-pro-max-skill\` & \`alchaincyf/huashu-design\`**: Multi-platform design intelligence, brand systems, and HTML-native prototypes.
+- **UI Libraries & Icons**: \`shadcn-ui--shadcn\`, \`saadeghi--daisyui\`, \`motiondivision--*\`, \`storybookjs--*\`, \`penpot--*\`, and catalogs \`lucide-icons--lucide\`, \`tabler--tabler-icons\`, \`uiverse-io--galaxy\`, \`onlook-dev--onlook\`.
 
 ### 4. Humanizer Copywriting & Documentation
 - Filter all copywriting, button labels, modal dialogs, error messages, PRDs, and documentation through **\`blader/humanizer\`**.
 - Keep copy authentic, clear, concise, and free from repetitive AI jargon or mechanical pleasantries.
 
-### 5. Defensive Security & Pre-Release Gates
+### 5. Defensive Security, Browser Testing & Pre-Release Gates
 Before approving changes or preparing a release:
-1. **\`cybersec-gateway\`**: Check security requirements against \`.agent/catalog/cybersec/\`.
-2. **\`strix\`**: Audit application logic for common vulnerabilities and permission bypasses.
-3. **\`nuclei\`**: Run \`.agent/bin/nuclei\` against local services and configurations to verify security posture.
+1. **\`cloudflare--security-audit\`**: Audit diffs, APIs, and services for trust-boundary vulnerabilities.
+2. **\`cybersec-gateway\`**: Check security requirements against \`.agent/catalog/cybersec/\`.
+3. **\`microsoft--playwright-cli\` & \`storybookjs--test-stories\`**: Validate browser E2E flows, traces, and component stories.
 
 ---
 
@@ -194,36 +195,35 @@ This workspace is configured with **Code Skill Agents** for Claude Code and the 
 - **Autonomous Bridge**: Hermes Agent (\`NousResearch/hermes-agent\`) configured at \`.agent/hermes-agent.json\`.
 - **Skills Directory**: \`.claude/skills/\` (mirrored from \`.agent/skills/\`).
 - **Personas Directory**: \`.claude/agents/agency-agents/\` and \`.agent/personas/agency-agents/\`.
-- **Security Catalog**: \`.agent/catalog/cybersec/\` (lazy-loaded via \`cybersec-gateway\`).
-- **Local Binaries**: \`.agent/bin/\` (e.g. \`nuclei\`).
+- **Reference Catalogs**: \`.agent/catalog/\` (\`cybersec/\`, \`lucide/\`, \`tabler-icons/\`, \`uiverse-galaxy/\`, \`onlook/\`).
 
 ---
 
 ## Agent Instructions & Development Workflows
 
-### 1. Architecture, PRD & TDD Discipline
+### 1. Architecture, Minimalism, PRD & TDD Discipline
 - Use **Graphify** (\`graphify-out/\`) to trace dependencies and visualize the AST before making structural modifications.
 - Craft PRDs and task tickets using \`mattpocock--to-spec\` and \`mattpocock--to-tickets\`.
-- Apply strict outside-in TDD using **Matt Pocock** skills (\`mattpocock--tdd\`, \`mattpocock--diagnosing-bugs\`). Never commit untested code.
+- Apply strict outside-in TDD using **Matt Pocock** skills (\`mattpocock--tdd\`, \`mattpocock--diagnosing-bugs\`) and **Ponytail** (\`dietrichgebert--ponytail*\`) minimalism. Never commit untested or bloated code.
 
 ### 2. Specialist Persona Selection
 - Select and adopt the specialized mental model from \`.claude/agents/agency-agents/\` matching your current objective before beginning execution.
 
-### 3. Frontend & UX: The 4-Pillar Synergy
-For all frontend development, Tailwind CSS layouts, GSAP animations, and Three.js/WebGL visual effects, enforce the synergy of all 4 pillars:
-- **Impeccable** (\`pbakaus--*\`): Eliminates AI design slop; mandates responsiveness and accessibility.
-- **Taste** (\`leonxlnx--*\`): Guides typographic restraint, contrast, and refined aesthetics.
-- **MengTo** (\`mengto--*\`): Delivers battle-tested card systems, split layouts, and modern container designs.
-- **Emil Kowalski** (\`emilkowalski--*\`): Guides spring physics, micro-interactions, GSAP timelines, and WebGL polish.
+### 3. Frontend, Design Systems & UI Libraries
+For all frontend development, Tailwind CSS layouts, animations, and component systems, combine:
+- **Impeccable** (\`pbakaus--*\`) & **Taste** (\`leonxlnx--*\`): Eliminates AI design slop; enforces accessibility, typography, and contrast.
+- **MengTo** (\`mengto--*\`) & **Emil Kowalski** (\`emilkowalski--*\`): Battle-tested layouts, spring physics, and micro-interactions.
+- **UI/UX Pro Max** (\`nextlevelbuilder--*\`) & **Huashu Design** (\`alchaincyf--huashu-design\`): Design systems, brand guides, and interactive HTML prototypes.
+- **Frameworks & Catalogs**: \`shadcn-ui--shadcn\`, \`saadeghi--daisyui\`, \`storybookjs--*\`, \`motiondivision--*\`, \`penpot--*\`, \`lucide-icons--lucide\`, \`tabler--tabler-icons\`, \`uiverse-io--galaxy\`, and \`onlook-dev--onlook\`.
 
 ### 4. Humanizer Filter
 - All user-facing copywriting, UI labels, tooltips, error messages, and documentation must pass through **\`blader--humanizer\`** to maintain a natural, human voice.
 
-### 5. Defensive Security Verifications
+### 5. Defensive Security & Browser QA Verifications
 Before marking any feature as ready for production:
+- Run \`cloudflare--security-audit\` to verify trust boundaries and review diffs for vulnerabilities.
 - Query \`cybersec-gateway\` (\`.agent/catalog/cybersec/\`) for domain-specific security checklists.
-- Execute \`strix\` defensive audit checks.
-- Run \`nuclei\` (\`.agent/bin/nuclei\` or PATH) vulnerability scans to detect misconfigurations and regressions.
+- Validate UI behavior with \`microsoft--playwright-cli\` and \`storybookjs--test-stories\`.
 `;
 
   await fs.writeFile(claudeMdPath, claudeMdContent, 'utf-8');

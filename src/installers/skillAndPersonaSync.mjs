@@ -12,10 +12,12 @@ import { isSafeCopyFile } from '../core/utils.mjs';
  *
  * @param {string} dir Root directory of the downloaded repository
  * @param {string} fallbackName Name to use if the skill is at the root level
+ * @param {string[]} [skillPaths] Optional scoped subdirectories to search instead of the entire repo
  * @returns {Promise<Array<{ dirPath: string, skillName: string, isRoot: boolean }>>}
  */
-async function scanForSkills(dir, fallbackName) {
+async function scanForSkills(dir, fallbackName, skillPaths = []) {
   const skills = [];
+  const seenNames = new Set();
 
   async function walk(currentDir, depth = 0) {
     if (depth > 6) return;
@@ -40,11 +42,15 @@ async function scanForSkills(dir, fallbackName) {
           (await fs.pathExists(path.join(subDirPath, 'skill.md')));
 
         if (hasSkillMd) {
-          skills.push({
-            dirPath: subDirPath,
-            skillName: name,
-            isRoot: false,
-          });
+          const key = name.toLowerCase();
+          if (!seenNames.has(key)) {
+            seenNames.add(key);
+            skills.push({
+              dirPath: subDirPath,
+              skillName: name,
+              isRoot: false,
+            });
+          }
         } else {
           await walk(subDirPath, depth + 1);
         }
@@ -52,7 +58,33 @@ async function scanForSkills(dir, fallbackName) {
     }
   }
 
-  await walk(dir);
+  const scopedRoots =
+    Array.isArray(skillPaths) && skillPaths.length > 0
+      ? skillPaths.map((p) => path.join(dir, p))
+      : [dir];
+
+  for (const searchRoot of scopedRoots) {
+    if (!(await fs.pathExists(searchRoot))) continue;
+
+    const directSkillMd =
+      (await fs.pathExists(path.join(searchRoot, 'SKILL.md'))) ||
+      (await fs.pathExists(path.join(searchRoot, 'skill.md')));
+
+    if (directSkillMd && searchRoot !== dir) {
+      const name = path.basename(searchRoot);
+      const key = name.toLowerCase();
+      if (!seenNames.has(key)) {
+        seenNames.add(key);
+        skills.push({
+          dirPath: searchRoot,
+          skillName: name,
+          isRoot: false,
+        });
+      }
+    } else {
+      await walk(searchRoot);
+    }
+  }
 
   if (skills.length > 0) {
     return skills;
@@ -76,30 +108,35 @@ async function scanForSkills(dir, fallbackName) {
 }
 
 /**
- * Generates lightweight gateway SKILL.md content for cybersecurity skills.
+ * Generates lightweight gateway SKILL.md content for lazy-loaded catalog repositories.
  *
+ * @param {object} skillEntry Registry entry
+ * @param {string} catalogRelPath Relative path to the catalog directory
  * @returns {string}
  */
-function generateCybersecGatewayContent() {
-  return `---
+function generateCatalogGatewayContent(skillEntry, catalogRelPath) {
+  const catalogSlug = skillEntry.catalogSlug || 'cybersec';
+
+  if (catalogSlug === 'cybersec') {
+    return `---
 name: cybersec-gateway
 description: Lightweight gateway for on-demand access to Anthropic cybersecurity audit, threat modeling, and pentesting skills cataloged in .agent/catalog/cybersec/
 ---
 
 # Anthropic Cybersecurity Skills Gateway
 
-This gateway provides on-demand routing to the Anthropic Cybersecurity Skills collection stored in \`.agent/catalog/cybersec/\`.
+This gateway provides on-demand routing to the Anthropic Cybersecurity Skills collection stored in \`${catalogRelPath}/\`.
 
 ## Purpose
 To optimize startup performance and prevent agent context window exhaustion, cybersecurity skills are cataloged separately and loaded dynamically when required.
 
 ## Catalog Location
-- Primary Catalog Directory: \`.agent/catalog/cybersec/\`
+- Primary Catalog Directory: \`${catalogRelPath}/\`
 - Compatibility Mirror: \`.vibe-catalog/cybersec/\`
 
 ## Instructions for Agents
 1. When assigned a security analysis, penetration test, vulnerability audit, or compliance review task:
-   - Search the local catalog in \`.agent/catalog/cybersec/\` for the matching skill or checklist.
+   - Search the local catalog in \`${catalogRelPath}/\` for the matching skill or checklist.
 2. Read the specific skill file (\`SKILL.md\`) directly from that path.
 3. Follow the security instructions, rules, and scripts defined within that skill.
 
@@ -109,6 +146,101 @@ To optimize startup performance and prevent agent context window exhaustion, cyb
 - Security policy & CIS/NIST compliance auditing
 - Cloud & container hardening verifications
 - Incident response playbooks
+`;
+  }
+
+  if (catalogSlug === 'lucide') {
+    return `---
+name: lucide
+description: Guide and local reference catalog for Lucide icons (lucide, lucide-react, lucide-vue-next, lucide-svelte, SVG toolkit) stored in .agent/catalog/lucide/
+---
+
+# Lucide Icons Reference Skill
+
+Use **Lucide** (\`lucide-icons/lucide\`) as a clean, consistent 24x24 stroke-based SVG icon toolkit across web and app frameworks.
+
+## Local Catalog Location
+- Documentation & Categories: \`${catalogRelPath}/\`
+  - Framework guides: \`${catalogRelPath}/docs/guide/\` (React, Vue, Svelte, Angular, Astro, Hono, Solid, Vanilla JS)
+  - Icon category metadata: \`${catalogRelPath}/categories/\`
+
+## Usage Guidelines
+1. Check \`${catalogRelPath}/docs/guide/\` for exact framework installation, props (\`size\`, \`strokeWidth\`, \`color\`, \`absoluteStrokeWidth\`), and tree-shaking imports.
+2. Search \`${catalogRelPath}/categories/\` to choose semantically accurate icon names before writing JSX/HTML.
+3. Prefer named ESM imports (e.g. \`import { Search, ShieldCheck } from 'lucide-react'\`) to preserve bundle tree-shaking and accessibility attributes.
+`;
+  }
+
+  if (catalogSlug === 'tabler-icons') {
+    return `---
+name: tabler-icons
+description: Guide and local reference catalog for Tabler Icons (7000+ MIT-licensed SVG icons, @tabler/icons-react, aliases, framework docs) stored in .agent/catalog/tabler-icons/
+---
+
+# Tabler Icons Reference Skill
+
+Use **Tabler Icons** (\`tabler/tabler-icons\`) for crisp 24x24 2px-stroke SVG icons across React, Vue, Svelte, Solid, Preact, Astro, React Native, and SVG sprites.
+
+## Local Catalog Location
+- Documentation & Icon Aliases: \`${catalogRelPath}/\`
+  - Framework integration docs: \`${catalogRelPath}/docs/icons/\`
+  - Icon search aliases: \`${catalogRelPath}/aliases.json\`
+
+## Usage Guidelines
+1. Look up semantic icon aliases in \`${catalogRelPath}/aliases.json\` when selecting icon names.
+2. Read the matching framework integration guide in \`${catalogRelPath}/docs/icons/\` (e.g. \`react.mdx\`, \`vue.mdx\`, \`svelte.mdx\`, \`svg.mdx\`, \`sprite.mdx\`).
+3. Import icons individually via ESM (e.g. \`@tabler/icons-react\`) and configure \`size\`, \`stroke\`, and accessible \`aria-label\` / \`aria-hidden\` attributes.
+`;
+  }
+
+  if (catalogSlug === 'uiverse-galaxy') {
+    return `---
+name: galaxy
+description: On-demand gateway to 3000+ open-source CSS and Tailwind UI components (Buttons, Cards, Checkboxes, Forms, Inputs, Notifications, Patterns, Toggle-switches, Tooltips, loaders) in .agent/catalog/uiverse-galaxy/
+---
+
+# Uiverse Galaxy UI Component Catalog
+
+Access 3000+ community-crafted HTML, CSS, and Tailwind UI components locally without bloating startup context.
+
+## Local Catalog Location
+- Component Library Root: \`${catalogRelPath}/\`
+  - Categories: \`Buttons/\`, \`Cards/\`, \`Checkboxes/\`, \`Forms/\`, \`Inputs/\`, \`Notifications/\`, \`Patterns/\`, \`Radio-buttons/\`, \`Toggle-switches/\`, \`Tooltips/\`, \`loaders/\`
+
+## Instructions for Agents
+1. When building custom micro-UI controls, loaders, toggles, cards, or CSS patterns, browse or search the relevant category folder in \`${catalogRelPath}/\`.
+2. Adapt retrieved HTML/CSS/Tailwind snippets to match the project's design tokens, dark/light theme, and WCAG accessibility requirements (focus rings, contrast, reduced motion).
+`;
+  }
+
+  if (catalogSlug === 'onlook') {
+    return `---
+name: onlook
+description: Reference guide for Onlook AI-first visual code editor conventions, architecture rules, and coding antipatterns stored in .agent/catalog/onlook/
+---
+
+# Onlook Visual Engineering & Antipatterns Guide
+
+Reference **Onlook** (\`onlook-dev/onlook\`) engineering conventions, visual editor workflows, and code-first design guidelines.
+
+## Local Catalog Location
+- Reference Docs: \`${catalogRelPath}/\`
+  - \`AGENTS.md\`, \`CODING.md\`, \`ANTIPATTERNS.md\`, \`GLOSSARY.md\`, \`README.md\`
+
+## Instructions for Agents
+1. Read \`${catalogRelPath}/CODING.md\` and \`${catalogRelPath}/ANTIPATTERNS.md\` when working with Onlook projects or visual-to-code editing workflows.
+2. Keep visual edits synchronized cleanly with semantic JSX/Tailwind code and avoid the documented antipatterns.
+`;
+  }
+
+  return `---
+name: ${skillEntry.gatewayName || catalogSlug}
+description: ${skillEntry.description}
+---
+
+# ${skillEntry.name}
+
+Local catalog stored at \`${catalogRelPath}/\`. Inspect files under that directory on demand when working on related tasks.
 `;
 }
 
@@ -131,7 +263,7 @@ export async function syncSkills(targetDir = process.cwd(), options = {}) {
 
   const agentSkillsDir = path.join(resolvedTarget, '.agent', 'skills');
   const claudeSkillsDir = path.join(resolvedTarget, '.claude', 'skills');
-  const catalogCybersecDir = path.join(resolvedTarget, '.agent', 'catalog', 'cybersec');
+  const catalogBaseDir = path.join(resolvedTarget, '.agent', 'catalog');
   const vibeCatalogDir = path.join(resolvedTarget, '.vibe-catalog', 'cybersec');
 
   await fs.ensureDir(agentSkillsDir);
@@ -180,32 +312,40 @@ export async function syncSkills(targetDir = process.cwd(), options = {}) {
       try {
         const fetchResult = await fetchLatestRepo(repo, tempRepoDir, {
           workspaceRoot: resolvedTarget,
+          sparsePaths: skillEntry.sparsePaths,
           ...options,
         });
 
-        // Special handling for lazyLoadCatalog repositories (anthropic-cybersecurity-skills)
+        // Special handling for lazyLoadCatalog repositories (cybersec, lucide, tabler, galaxy, onlook)
         if (isLazy) {
+          const catalogSlug = skillEntry.catalogSlug || repoName || namespace;
+          const gatewayName = skillEntry.gatewayName || `${namespace}--${catalogSlug}`;
+          const targetCatalogDir = path.join(catalogBaseDir, catalogSlug);
+          const catalogRelPath = `.agent/catalog/${catalogSlug}`;
+
           if (!silent) {
-            console.log(pc.dim(`  ↳ Storing complete catalog in ${path.relative(resolvedTarget, catalogCybersecDir)}`));
+            console.log(pc.dim(`  ↳ Storing catalog in ${catalogRelPath}`));
           }
 
-          await fs.ensureDir(catalogCybersecDir);
-          await fs.copy(tempRepoDir, catalogCybersecDir, {
+          await fs.ensureDir(targetCatalogDir);
+          await fs.copy(tempRepoDir, targetCatalogDir, {
             overwrite: true,
             filter: isSafeCopyFile,
           });
 
-          // Also mirror to .vibe-catalog/cybersec for dual compatibility
-          await fs.ensureDir(vibeCatalogDir);
-          await fs.copy(tempRepoDir, vibeCatalogDir, {
-            overwrite: true,
-            filter: isSafeCopyFile,
-          });
+          if (catalogSlug === 'cybersec') {
+            // Also mirror to .vibe-catalog/cybersec for dual compatibility
+            await fs.ensureDir(vibeCatalogDir);
+            await fs.copy(tempRepoDir, vibeCatalogDir, {
+              overwrite: true,
+              filter: isSafeCopyFile,
+            });
+          }
 
           // Generate lightweight gateway SKILL.md in both .agent/skills and .claude/skills
-          const gatewayContent = generateCybersecGatewayContent();
-          const agentGatewayDir = path.join(agentSkillsDir, 'cybersec-gateway');
-          const claudeGatewayDir = path.join(claudeSkillsDir, 'cybersec-gateway');
+          const gatewayContent = generateCatalogGatewayContent(skillEntry, catalogRelPath);
+          const agentGatewayDir = path.join(agentSkillsDir, gatewayName);
+          const claudeGatewayDir = path.join(claudeSkillsDir, gatewayName);
 
           await fs.ensureDir(agentGatewayDir);
           await fs.ensureDir(claudeGatewayDir);
@@ -216,20 +356,24 @@ export async function syncSkills(targetDir = process.cwd(), options = {}) {
           catalogSkills.push({
             repo,
             commitSha: fetchResult.commitSha,
-            catalogDir: catalogCybersecDir,
-            gatewayPath: ['cybersec-gateway/SKILL.md'],
+            catalogDir: targetCatalogDir,
+            gatewayPath: [`${gatewayName}/SKILL.md`],
           });
 
           if (!silent) {
             console.log(
               pc.green(
-                `  ✔ Catalog saved (${fetchResult.commitSha?.slice(0, 7) || 'latest'}) & cybersec-gateway registered.`
+                `  ✔ Catalog saved (${fetchResult.commitSha?.slice(0, 7) || 'latest'}) & ${gatewayName} registered.`
               )
             );
           }
         } else {
           // Dynamic recursive scan: finds all subdirectories containing SKILL.md
-          const discovered = await scanForSkills(tempRepoDir, repoName || namespace);
+          const discovered = await scanForSkills(
+            tempRepoDir,
+            repoName || namespace,
+            skillEntry.skillPaths
+          );
 
           if (discovered.length === 0) {
             if (!silent) {

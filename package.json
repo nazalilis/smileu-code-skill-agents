@@ -1,7 +1,7 @@
 {
   "name": "code-skill-agents",
-  "version": "1.0.0",
-  "description": "Production CLI installer to orchestrate 13 AI agent harnesses, personas, skills, and security tools with real-time latest version synchronization",
+  "version": "2.0.0",
+  "description": "Production CLI installer to orchestrate 25 AI agent harnesses, personas, skills, and UI/design catalogs with real-time latest version synchronization",
   "type": "module",
   "main": "./src/registry.mjs",
   "bin": {

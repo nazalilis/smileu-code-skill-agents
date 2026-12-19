@@ -21,7 +21,7 @@ import { syncSkills, syncPersonas as installPersonas } from '../src/installers/s
 import { installCliAndHarnesses } from '../src/installers/toolAndHarnessSync.mjs';
 import { generateOrchestrationFiles } from '../src/generators/generateRouter.mjs';
 
-const VERSION = '1.0.0';
+const VERSION = '2.0.0';
 
 /**
  * Print CLI help documentation.
@@ -29,7 +29,7 @@ const VERSION = '1.0.0';
 function printHelp() {
   console.log(`
 ${pc.bold(pc.cyan('code-skill-agents'))} v${VERSION}
-Real-time orchestrator & installer for 13 official AI harnesses, personas, skills & security tools.
+Real-time orchestrator & installer for 25 official AI harnesses, personas, skills, catalogs & tools.
 
 ${pc.bold('USAGE:')}
   npx code-skill-agents [command] [target-dir] [options]
@@ -38,9 +38,9 @@ ${pc.bold('USAGE:')}
   npm create code-skill-agents [target-dir] [options]
 
 ${pc.bold('COMMANDS:')}
-  init (default)     Install all 13 agents, skills, and tools into workspace
+  init (default)     Install all 25 agents, skills, catalogs, and tools into workspace
   update             Force re-fetch latest commits & releases from GitHub
-  status, doctor     Check status and installed commit versions of all 13 components
+  status, doctor     Check status and installed commit versions of all 25 components
 
 ${pc.bold('OPTIONS:')}
   -y, --yes          Directly install or update without interactive prompts (one-command setup)
@@ -80,7 +80,7 @@ async function handleDoctor(targetDir) {
   const allRepos = getAllRepositories();
   let healthyCount = 0;
 
-  console.log('\n' + pc.bold('📦 13 Official Repositories & Components:'));
+  console.log('\n' + pc.bold(`📦 ${allRepos.length} Official Repositories & Components:`));
   console.log('─'.repeat(80));
 
   for (const item of allRepos) {
@@ -108,24 +108,20 @@ async function handleDoctor(targetDir) {
       isPresent =
         (await fs.pathExists(path.join(targetDir, '.agent', 'personas', 'agency-agents'))) ||
         (await fs.pathExists(path.join(targetDir, '.agent', 'personas', 'agency')));
-    } else if (slug === 'mukul975/anthropic-cybersecurity-skills') {
-      isPresent =
-        (await fs.pathExists(path.join(targetDir, '.agent', 'catalog', 'cybersec'))) ||
-        (await fs.pathExists(path.join(targetDir, '.agent', 'skills', 'cybersec-gateway')));
-    } else if (slug === 'projectdiscovery/nuclei') {
-      const exeName = process.platform === 'win32' ? 'nuclei.exe' : 'nuclei';
-      isPresent =
-        (await fs.pathExists(path.join(targetDir, '.agent', 'bin', exeName))) ||
-        (await isCommandInPath('nuclei'));
     } else if (slug === 'Graphify-Labs/graphify') {
       isPresent =
         (await isCommandInPath('graphify')) ||
         (await fs.pathExists(path.join(targetDir, 'graphify-out')));
-    } else if (slug === 'usestrix/strix') {
-      isPresent = await fs.pathExists(path.join(targetDir, '.agent', 'skills', 'strix'));
+    } else if (item.lazyLoadCatalog) {
+      const catalogSlug = item.catalogSlug || slug.split('/')[1];
+      const gatewayName = item.gatewayName || `${slug.split('/')[0].toLowerCase()}--${catalogSlug}`;
+      isPresent =
+        (await fs.pathExists(path.join(targetDir, '.agent', 'catalog', catalogSlug))) ||
+        (await fs.pathExists(path.join(targetDir, '.agent', 'skills', gatewayName)));
     } else {
-      // General skills: check if any skill exists with prefix
-      const prefix = item.name.split('/')[0].toLowerCase();
+      // General skills: check if any skill exists with normalized namespace prefix
+      const namespace = slug.split('/')[0].toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      const prefix = `${namespace}--`;
       const agentSkills = path.join(targetDir, '.agent', 'skills');
       if (await fs.pathExists(agentSkills)) {
         const files = await fs.readdir(agentSkills);
@@ -169,7 +165,7 @@ async function handleDoctor(targetDir) {
     outro(
       pc.bold(
         pc.green(
-          `🎉 All 13 components & contracts are fully installed and healthy! (${healthyCount}/${allRepos.length})`
+          `🎉 All ${allRepos.length} components & contracts are fully installed and healthy! (${healthyCount}/${allRepos.length})`
         )
       )
     );
@@ -213,7 +209,7 @@ async function runInstaller({ targetDir, isUpdate, isYes, isSkillsOnlyFlag }) {
         {
           value: 'full',
           label: 'Full Agentic Stack (Recommended)',
-          hint: '13 skills, agency personas, CLI tools & orchestration rules',
+          hint: '25 skills, agency personas, catalogs, CLI tools & orchestration rules',
         },
         {
           value: 'skills-only',
@@ -241,7 +237,7 @@ async function runInstaller({ targetDir, isUpdate, isYes, isSkillsOnlyFlag }) {
         options: [
           { value: 'skills', label: 'Skills (.agent/skills & .claude/skills)', initialValue: true },
           { value: 'personas', label: 'Agency Personas (.agent/personas & .claude/agents)', initialValue: true },
-          { value: 'tools', label: 'CLI Tools & Harnesses (Graphify, Strix, Nuclei, Ruflo, Hermes)', initialValue: true },
+          { value: 'tools', label: 'CLI Tools & Harnesses (Graphify, Ruflo, Hermes)', initialValue: true },
           { value: 'rules', label: 'Orchestration Rules (AGENTS.md, CLAUDE.md, .agent/rules)', initialValue: true },
         ],
       });
@@ -319,8 +315,8 @@ async function runInstaller({ targetDir, isUpdate, isYes, isSkillsOnlyFlag }) {
   if (installToolsFlag) {
     s.start(
       isUpdate
-        ? 'Updating CLI tools and harnesses (Graphify, Strix, Nuclei, Ruflo, Hermes)...'
-        : 'Installing CLI tools and harnesses (Graphify, Strix, Nuclei, Ruflo, Hermes)...'
+        ? 'Updating CLI tools and harnesses (Graphify, Ruflo, Hermes)...'
+        : 'Installing CLI tools and harnesses (Graphify, Ruflo, Hermes)...'
     );
     const toolLogger = {
       info: (msg) => {
@@ -361,13 +357,13 @@ async function runInstaller({ targetDir, isUpdate, isYes, isSkillsOnlyFlag }) {
       ? `${pc.green('✔')} Skills: .agent/skills/ & .claude/skills/ (${skillsStats.syncedCount} skills)`
       : `${pc.dim('○')} Skills: skipped`,
     installSkillsFlag && skillsStats.catalogSkills.length > 0
-      ? `${pc.green('✔')} Cybersecurity Gateway: .agent/catalog/cybersec/ & cybersec-gateway`
+      ? `${pc.green('✔')} Lazy-Loaded Catalogs: .agent/catalog/ (${skillsStats.catalogSkills.length} catalogs)`
       : '',
     installPersonasFlag
       ? `${pc.green('✔')} Personas: .agent/personas/agency-agents/ & .claude/agents/agency-agents/`
       : `${pc.dim('○')} Personas: skipped`,
     installToolsFlag
-      ? `${pc.green('✔')} Tools: Graphify, Strix, Nuclei (.agent/bin), Ruflo (.mcp.json), Hermes`
+      ? `${pc.green('✔')} Tools: Graphify, Ruflo (.mcp.json), Hermes`
       : `${pc.dim('○')} Tools: skipped (--skills-only)`,
     generateRulesFlag
       ? `${pc.green('✔')} Rules: AGENTS.md, CLAUDE.md, .agent/rules/code-skill-agents.md`

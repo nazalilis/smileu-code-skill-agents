@@ -130,13 +130,15 @@ export async function recordLockEntry(workspaceRoot, repoSlug, commitSha, metada
  * @param {object} [options={}] Options
  * @param {string} [options.workspaceRoot=process.cwd()] Workspace root containing .agent/
  * @param {boolean} [options.recordLock=true] Whether to record in lockfile
- * @returns {Promise<{ dir: string, commitSha: string | null, method: 'git-clone' | 'giget', repo: string }>}
+ * @param {string[]} [options.sparsePaths] Optional paths to fetch via git sparse-checkout
+ * @returns {Promise<{ dir: string, commitSha: string | null, method: 'git-clone' | 'git-sparse' | 'giget', repo: string }>}
  */
 export async function fetchLatestRepo(repoSlug, targetDir, options = {}) {
   const cleanRepo = normalizeRepoSlug(repoSlug);
   const resolvedTarget = path.resolve(targetDir);
   const workspaceRoot = path.resolve(options.workspaceRoot || process.cwd());
   const gitUrl = `https://github.com/${cleanRepo}.git`;
+  const sparsePaths = Array.isArray(options.sparsePaths) ? options.sparsePaths.filter(Boolean) : [];
 
   await fs.ensureDir(resolvedTarget);
 
@@ -149,12 +151,46 @@ export async function fetchLatestRepo(repoSlug, targetDir, options = {}) {
   const hasGit = await isCommandInPath('git');
   let gitSuccess = false;
 
-  if (hasGit) {
+  if (hasGit && sparsePaths.length > 0) {
+    try {
+      await fs.emptyDir(resolvedTarget);
+      await execa(
+        'git',
+        ['clone', '--depth', '1', '--filter=blob:none', '--sparse', gitUrl, resolvedTarget],
+        {
+          stdio: 'ignore',
+          timeout: 120000,
+        }
+      );
+
+      const patterns = sparsePaths.map((p) => {
+        const clean = p.replace(/^\/+|\/+$/g, '');
+        return `/${clean}`;
+      });
+
+      await execa(
+        'git',
+        ['-C', resolvedTarget, 'sparse-checkout', 'set', '--no-cone', ...patterns],
+        {
+          stdio: 'ignore',
+          timeout: 60000,
+        }
+      );
+
+      await fs.remove(path.join(resolvedTarget, '.git')).catch(() => {});
+      gitSuccess = true;
+      downloadMethod = 'git-sparse';
+    } catch {
+      gitSuccess = false;
+    }
+  }
+
+  if (hasGit && !gitSuccess) {
     try {
       await fs.emptyDir(resolvedTarget);
       await execa('git', ['clone', '--depth', '1', gitUrl, resolvedTarget], {
         stdio: 'ignore',
-        timeout: 90000,
+        timeout: 180000,
       });
 
       // Remove .git to leave clean template code
